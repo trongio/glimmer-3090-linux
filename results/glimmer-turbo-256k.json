@@ -1,0 +1,159 @@
+{
+ "label": "glimmer-turbo-256k",
+ "speed": [
+  {
+   "wall_s": 4.1,
+   "content": "",
+   "reasoning_chars": 2315,
+   "finish": "length",
+   "prompt_n": 182,
+   "prefill_tps": 1309.2,
+   "gen_n": 600,
+   "decode_tps": 150.5
+  },
+  {
+   "wall_s": 3.6,
+   "content": "",
+   "reasoning_chars": 2814,
+   "finish": "length",
+   "prompt_n": 182,
+   "prefill_tps": 1419.9,
+   "gen_n": 600,
+   "decode_tps": 171.1
+  },
+  {
+   "wall_s": 2.7,
+   "content": "",
+   "reasoning_chars": 2243,
+   "finish": "length",
+   "prompt_n": 173,
+   "prefill_tps": 1376.4,
+   "gen_n": 600,
+   "decode_tps": 233.6
+  }
+ ],
+ "code": [
+  {
+   "wall_s": 1.0,
+   "content": "```python\ndef roman_to_int(s: str) -> int:\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    prev = 0\n    for ch in reversed(s):\n        val = values[ch]\n        if val < prev:\n            total -= val\n        else:\n            total += val\n            prev = val\n    return total\n```",
+   "reasoning_chars": 898,
+   "finish": "stop",
+   "prompt_n": 183,
+   "prefill_tps": 1282.0,
+   "gen_n": 372,
+   "decode_tps": 431.0,
+   "name": "roman",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 1.7,
+   "content": "```python\ndef merge_intervals(iv: list[list[int]]) -> list[list[int]]:\n    if not iv:\n        return []\n    intervals = sorted((list(x) for x in iv), key=lambda x: (x[0], x[1]))\n    merged: list[list[int]] = [intervals[0]]\n    for start, end in intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n```",
+   "reasoning_chars": 1804,
+   "finish": "stop",
+   "prompt_n": 193,
+   "prefill_tps": 1349.1,
+   "gen_n": 573,
+   "decode_tps": 369.0,
+   "name": "intervals",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 2.8,
+   "content": "```python\nclass _Node:\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}\n        self.head = _Node(0, 0)  # LRU side dummy\n        self.tail = _Node(0, 0)  # MRU side dummy\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node: _Node) -> None:\n        node.prev.next = node.next\n        node.next.prev = node.prev\n\n    def _add_to_tail(self, node: _Node) -> None:\n        node.prev = self.tail.prev\n        node.next = self.tail\n        self.tail.prev.next = node\n        self.tail.prev = node\n\n    def get(self, key) -> int:\n        if key not in self.cache:\n            return -1\n        node = self.cache[key]\n        self._remove(node)\n        self._add_to_tail(node)\n        return node.value\n\n    def put(self, key, value) -> None:\n        if self.capacity <= 0:\n            return\n        if key in self.cache:\n            node = self.cache[key]\n            node.value = value\n            self._remove(node)\n            self._add_to_tail(node)\n        else:\n            if len(self.cache) >= self.capacity:\n                lru = self.head.next\n                self._remove(lru)\n                del self.cache[lru.key]\n            node = _Node(key, value)\n            self.cache[key] = node\n            self._add_to_tail(node)\n```",
+   "reasoning_chars": 2242,
+   "finish": "stop",
+   "prompt_n": 205,
+   "prefill_tps": 1403.7,
+   "gen_n": 964,
+   "decode_tps": 371.1,
+   "name": "lru",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 3.1,
+   "content": "```python\nimport heapq\nfrom math import inf\n\n\ndef shortest_path(n: int, edges: list[tuple[int, int, int]], src: int, dst: int) -> int:\n    if src == dst:\n        return 0\n\n    max_node = src\n    if dst > max_node:\n        max_node = dst\n    for u, v, _ in edges:\n        if u > max_node:\n            max_node = u\n        if v > max_node:\n            max_node = v\n\n    size = max(n + 1, max_node + 1)\n    adj: list[list[tuple[int, int]]] = [[] for _ in range(size)]\n    for u, v, w in edges:\n        if 0 <= u < size and 0 <= v < size:\n            adj[u].append((v, w))\n\n    if not (0 <= src < size and 0 <= dst < size):\n        return -1\n\n    dist = [inf] * size\n    dist[src] = 0\n    heap: list[tuple[int, int]] = [(0, src)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d != dist[u]:\n            continue\n        if u == dst:\n            return int(d)\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return int(dist[dst]) if dist[dst] != inf else -1\n```",
+   "reasoning_chars": 2071,
+   "finish": "stop",
+   "prompt_n": 210,
+   "prefill_tps": 1485.4,
+   "gen_n": 909,
+   "decode_tps": 310.8,
+   "name": "dijkstra",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 4.8,
+   "content": "```python\ndef eval_expr(s: str) -> float:\n    n = len(s)\n    pos = 0\n\n    def skip():\n        nonlocal pos\n        while pos < n and s[pos].isspace():\n            pos += 1\n\n    def parse_expr() -> float:\n        nonlocal pos\n        value = parse_term()\n        while True:\n            skip()\n            if pos < n and s[pos] in \"+-\":\n                op = s[pos]\n                pos += 1\n                rhs = parse_term()\n                value = value + rhs if op == \"+\" else value - rhs\n            else:\n                break\n        return value\n\n    def parse_term() -> float:\n        nonlocal pos\n        value = parse_factor()\n        while True:\n            skip()\n            if pos < n and s[pos] in \"*/\":\n                op = s[pos]\n                pos += 1\n                rhs = parse_factor()\n                value = value * rhs if op == \"*\" else value / rhs\n            else:\n                break\n        return value\n\n    def parse_factor() -> float:\n        nonlocal pos\n        skip()\n        if pos >= n:\n            raise ValueError(\"Unexpected end of expression\")\n        if s[pos] == \"-\":\n            pos += 1\n            return -parse_factor()\n        if s[pos] == \"+\":\n            pos += 1\n            return parse_factor()\n        if s[pos] == \"(\":\n            pos += 1\n            value = parse_expr()\n            skip()\n            if pos >= n or s[pos] != \")\":\n                raise ValueError(\"Expected ')'\")\n            pos += 1\n            return value\n        return parse_number()\n\n    def parse_number() -> float:\n        nonlocal pos\n        skip()\n        start = pos\n        seen_digit = False\n        while pos < n and s[pos].isdigit():\n            pos += 1\n            seen_digit = True\n        if pos < n and s[pos] == \".\":\n            pos += 1\n            while pos < n and s[pos].isdigit():\n                pos += 1\n                seen_digit = True\n        if not seen_digit:\n            raise ValueError(\"Expected number\")\n        if pos < n and s[pos] in \"eE\":\n            pos += 1\n            if pos < n and s[pos] in \"+-\":\n                pos += 1\n            if pos >= n or not s[pos].isdigit():\n                raise ValueError(\"Invalid exponent\")\n            while pos < n and s[pos].isdigit():\n                pos += 1\n        return float(s[start:pos])\n\n    skip()\n    if pos >= n:\n        raise ValueError(\"Empty expression\")\n    result = parse_expr()\n    skip()\n    if pos != n:\n        raise ValueError(\"Unexpected character\")\n    return float(result)\n```",
+   "reasoning_chars": 3962,
+   "finish": "stop",
+   "prompt_n": 199,
+   "prefill_tps": 1382.9,
+   "gen_n": 1532,
+   "decode_tps": 330.8,
+   "name": "tokenize",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 3.4,
+   "content": "```python\ndef is_match(s: str, p: str) -> bool:\n    m, n = len(s), len(p)\n    dp = [[False] * (n + 1) for _ in range(m + 1)]\n    dp[0][0] = True\n    for j in range(2, n + 1):\n        if p[j - 1] == '*':\n            dp[0][j] = dp[0][j - 2]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if p[j - 1] == '*':\n                if j >= 2 and (dp[i][j - 2] or (dp[i - 1][j] and (p[j - 2] == '.' or p[j - 2] == s[i - 1]))):\n                    dp[i][j] = True\n            elif p[j - 1] == '.' or p[j - 1] == s[i - 1]:\n                dp[i][j] = dp[i - 1][j - 1]\n    return dp[m][n]\n```",
+   "reasoning_chars": 2424,
+   "finish": "stop",
+   "prompt_n": 206,
+   "prefill_tps": 1422.4,
+   "gen_n": 1057,
+   "decode_tps": 325.4,
+   "name": "regex",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 5.7,
+   "content": "```python\ndef solve_sudoku(board: list[list[int]]) -> list[list[int]]:\n    grid = [row[:] for row in board]\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n    box_idx = [[(r // 3) * 3 + (c // 3) for c in range(9)] for r in range(9)]\n\n    for r in range(9):\n        for c in range(9):\n            d = grid[r][c]\n            if d:\n                bit = 1 << (d - 1)\n                rows[r] |= bit\n                cols[c] |= bit\n                boxes[box_idx[r][c]] |= bit\n\n    def search() -> bool:\n        best_r = -1\n        best_c = -1\n        best_mask = 0\n        best_count = 10\n\n        for r in range(9):\n            rm = rows[r]\n            grow = grid[r]\n            b_row = box_idx[r]\n            for c in range(9):\n                if grow[c] == 0:\n                    mask = ~(rm | cols[c] | boxes[b_row[c]]) & 0x1FF\n                    cnt = mask.bit_count()\n                    if cnt == 0:\n                        return False\n                    if cnt < best_count:\n                        best_count = cnt\n                        best_r = r\n                        best_c = c\n                        best_mask = mask\n                        if cnt == 1:\n                            break\n            if best_count == 1:\n                break\n\n        if best_r == -1:\n            return True\n\n        b = box_idx[best_r][best_c]\n        mask = best_mask\n        while mask:\n            bit = mask & -mask\n            mask ^= bit\n            d = bit.bit_length()\n            grid[best_r][best_c] = d\n            rows[best_r] |= bit\n            cols[best_c] |= bit\n            boxes[b] |= bit\n            if search():\n                return True\n            rows[best_r] ^= bit\n            cols[best_c] ^= bit\n            boxes[b] ^= bit\n            grid[best_r][best_c] = 0\n        return False\n\n    search()\n    return grid\n```",
+   "reasoning_chars": 4213,
+   "finish": "stop",
+   "prompt_n": 205,
+   "prefill_tps": 1417.6,
+   "gen_n": 1533,
+   "decode_tps": 278.8,
+   "name": "sudoku",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 35.7,
+   "content": "```python\ndef count_palindromic_subsequences(s: str) -> int:\n    MOD = 10 ** 9 + 7\n    n = len(s)\n    if n == 0:\n        return 0\n\n    # next occurrence of s[l] after l, or n if none\n    nxt = [n] * n\n    last = {}\n    for i in range(n - 1, -1, -1):\n        c = s[i]\n        if c in last:\n            nxt[i] = last[c]\n        last[c] = i\n\n    # dp[l][r] for l <= r, dp[n][*] = 0\n    dp = [[0] * n for _ in range(n + 1)]\n\n    for l in range(n - 1, -1, -1):\n        L = nxt[l]\n        R = -1  # last occurrence of s[l] <= r\n        row = dp[l]\n        row_next = dp[l + 1]\n        for r in range(l, n):\n            if s[r] == s[l]:\n                R = r\n            if R == l:  # no second occurrence in (l, r]\n                row[r] = (row_next[r] + 1) % MOD if l + 1 <= r else 1\n            elif L == R:\n                inner = row_next[R - 1] if l + 1 <= R - 1 else 0\n                row[r] = (row_next[r] + inner + 1) % MOD\n            else:\n                inner = row_next[R - 1] if l + 1 <= R - 1 else 0\n                sub = dp[L + 1][R - 1] if L + 1 <= R - 1 else 0\n                row[r] = (row_next[r] + inner - sub) % MOD\n\n    return dp[0][n - 1] % MOD\n```",
+   "reasoning_chars": 25009,
+   "finish": "stop",
+   "prompt_n": 215,
+   "prefill_tps": 1362.7,
+   "gen_n": 9157,
+   "decode_tps": 258.0,
+   "name": "palsubseq",
+   "passed": true,
+   "err": ""
+  }
+ ],
+ "long": {
+  "wall_s": 21.7,
+  "content": "7319-KESTREL",
+  "reasoning_chars": 294,
+  "finish": "stop",
+  "prompt_n": 37560,
+  "prefill_tps": 1762.0,
+  "gen_n": 90,
+  "decode_tps": 267.5,
+  "needle_found": true
+ },
+ "summary": {
+  "decode_avg": 185.1,
+  "code_pass": 8,
+  "code_total": 8,
+  "code_tokens": 16097,
+  "code_wall_s": 58.2
+ }
+}

@@ -1,0 +1,159 @@
+{
+ "label": "glimmer-q8kv-128k",
+ "speed": [
+  {
+   "wall_s": 14.2,
+   "content": "",
+   "reasoning_chars": 2215,
+   "finish": "length",
+   "prompt_n": 182,
+   "prefill_tps": 1100.5,
+   "gen_n": 600,
+   "decode_tps": 42.6
+  },
+  {
+   "wall_s": 14.3,
+   "content": "",
+   "reasoning_chars": 2571,
+   "finish": "length",
+   "prompt_n": 182,
+   "prefill_tps": 1137.5,
+   "gen_n": 600,
+   "decode_tps": 42.4
+  },
+  {
+   "wall_s": 14.3,
+   "content": "",
+   "reasoning_chars": 2729,
+   "finish": "length",
+   "prompt_n": 173,
+   "prefill_tps": 1098.9,
+   "gen_n": 600,
+   "decode_tps": 42.4
+  }
+ ],
+ "code": [
+  {
+   "wall_s": 13.8,
+   "content": "```python\ndef roman_to_int(s: str) -> int:\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    prev = 0\n    for ch in reversed(s):\n        val = values[ch]\n        if val < prev:\n            total -= val\n        else:\n            total += val\n        prev = val\n    return total\n```",
+   "reasoning_chars": 1721,
+   "finish": "stop",
+   "prompt_n": 183,
+   "prefill_tps": 1122.6,
+   "gen_n": 577,
+   "decode_tps": 42.3,
+   "name": "roman",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 28.9,
+   "content": "```python\ndef merge_intervals(iv: list[list[int]]) -> list[list[int]]:\n    if not iv:\n        return []\n    iv = sorted(iv, key=lambda x: (x[0], x[1]))\n    merged = [[iv[0][0], iv[0][1]]]\n    for start, end in iv[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n```",
+   "reasoning_chars": 4222,
+   "finish": "stop",
+   "prompt_n": 193,
+   "prefill_tps": 1187.4,
+   "gen_n": 1204,
+   "decode_tps": 41.8,
+   "name": "intervals",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 18.2,
+   "content": "```python\nfrom collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key) -> int:\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value) -> None:\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```",
+   "reasoning_chars": 2693,
+   "finish": "stop",
+   "prompt_n": 205,
+   "prefill_tps": 1151.9,
+   "gen_n": 761,
+   "decode_tps": 42.1,
+   "name": "lru",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 48.7,
+   "content": "```python\ndef shortest_path(n: int, edges: list[tuple[int, int, int]], src: int, dst: int) -> int:\n    import heapq\n\n    if src == n or dst == n or any(u == n or v == n for u, v, _ in edges):\n        src -= 1\n        dst -= 1\n        edges = [(u - 1, v - 1, w) for u, v, w in edges]\n\n    if not (0 <= src < n and 0 <= dst < n):\n        return -1\n    if src == dst:\n        return 0\n\n    adj = [[] for _ in range(n)]\n    for u, v, w in edges:\n        if 0 <= u < n and 0 <= v < n:\n            adj[u].append((v, w))\n\n    INF = 10 ** 18\n    dist = [INF] * n\n    dist[src] = 0\n    heap = [(0, src)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d != dist[u]:\n            continue\n        if u == dst:\n            return d\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return -1 if dist[dst] == INF else dist[dst]\n```",
+   "reasoning_chars": 6081,
+   "finish": "stop",
+   "prompt_n": 210,
+   "prefill_tps": 1180.9,
+   "gen_n": 2000,
+   "decode_tps": 41.2,
+   "name": "dijkstra",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 56.5,
+   "content": "```python\ndef eval_expr(s: str) -> float:\n    n = len(s)\n    pos = 0\n\n    def skip_ws():\n        nonlocal pos\n        while pos < n and s[pos].isspace():\n            pos += 1\n\n    def parse_expr() -> float:\n        nonlocal pos\n        value = parse_term()\n        while True:\n            skip_ws()\n            if pos < n and s[pos] == \"+\":\n                pos += 1\n                value += parse_term()\n            elif pos < n and s[pos] == \"-\":\n                pos += 1\n                value -= parse_term()\n            else:\n                break\n        return value\n\n    def parse_term() -> float:\n        nonlocal pos\n        value = parse_factor()\n        while True:\n            skip_ws()\n            if pos < n and s[pos] == \"*\":\n                pos += 1\n                value *= parse_factor()\n            elif pos < n and s[pos] == \"/\":\n                pos += 1\n                value /= parse_factor()\n            else:\n                break\n        return value\n\n    def parse_factor() -> float:\n        nonlocal pos\n        skip_ws()\n        if pos < n and s[pos] == \"-\":\n            pos += 1\n            return -parse_factor()\n        if pos < n and s[pos] == \"+\":\n            pos += 1\n            return parse_factor()\n        if pos < n and s[pos] == \"(\":\n            pos += 1\n            value = parse_expr()\n            skip_ws()\n            if pos >= n or s[pos] != \")\":\n                raise ValueError(\"Expected ')'\")\n            pos += 1\n            return value\n        start = pos\n        while pos < n and (s[pos].isdigit() or s[pos] == \".\"):\n            pos += 1\n        if pos < n and s[pos] in \"eE\":\n            j = pos + 1\n            if j < n and s[j] in \"+-\":\n                j += 1\n            if j < n and s[j].isdigit():\n                pos = j\n                while pos < n and s[pos].isdigit():\n                    pos += 1\n        if start == pos:\n            raise ValueError(\"Expected number\")\n        return float(s[start:pos])\n\n    result = parse_expr()\n    skip_ws()\n    if pos != n:\n        raise ValueError(\"Unexpected trailing characters\")\n    return float(result)\n```",
+   "reasoning_chars": 7809,
+   "finish": "stop",
+   "prompt_n": 199,
+   "prefill_tps": 1136.7,
+   "gen_n": 2304,
+   "decode_tps": 40.9,
+   "name": "tokenize",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 52.6,
+   "content": "```python\ndef is_match(s: str, p: str) -> bool:\n    m, n = len(s), len(p)\n    dp = [[False] * (n + 1) for _ in range(m + 1)]\n    dp[0][0] = True\n    for j in range(2, n + 1):\n        if p[j - 1] == '*':\n            dp[0][j] = dp[0][j - 2]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if p[j - 1] != '*':\n                if p[j - 1] == '.' or p[j - 1] == s[i - 1]:\n                    dp[i][j] = dp[i - 1][j - 1]\n            elif j >= 2:\n                dp[i][j] = dp[i][j - 2]\n                if p[j - 2] == '.' or p[j - 2] == s[i - 1]:\n                    dp[i][j] = dp[i][j] or dp[i - 1][j]\n    return dp[m][n]\n```",
+   "reasoning_chars": 5651,
+   "finish": "stop",
+   "prompt_n": 206,
+   "prefill_tps": 1168.3,
+   "gen_n": 2151,
+   "decode_tps": 41.0,
+   "name": "regex",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 210.4,
+   "content": "",
+   "reasoning_chars": 32487,
+   "finish": "length",
+   "prompt_n": 205,
+   "prefill_tps": 1128.8,
+   "gen_n": 8192,
+   "decode_tps": 39.0,
+   "name": "sudoku",
+   "passed": false,
+   "err": "no code block"
+  },
+  {
+   "wall_s": 210.2,
+   "content": "",
+   "reasoning_chars": 24493,
+   "finish": "length",
+   "prompt_n": 215,
+   "prefill_tps": 1194.1,
+   "gen_n": 8192,
+   "decode_tps": 39.0,
+   "name": "palsubseq",
+   "passed": false,
+   "err": "no code block"
+  }
+ ],
+ "long": {
+  "wall_s": 38.7,
+  "content": "7319-KESTREL",
+  "reasoning_chars": 1974,
+  "finish": "stop",
+  "prompt_n": 37560,
+  "prefill_tps": 1595.9,
+  "gen_n": 491,
+  "decode_tps": 32.4,
+  "needle_found": true
+ },
+ "summary": {
+  "decode_avg": 42.5,
+  "code_pass": 6,
+  "code_total": 8,
+  "code_tokens": 25381,
+  "code_wall_s": 639.3
+ }
+}

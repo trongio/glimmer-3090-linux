@@ -1,0 +1,120 @@
+{
+ "label": "qwen4-chat",
+ "speed": [
+  {
+   "wall_s": 3.6,
+   "content": "# TCP Congestion Control: A Detailed Explanation\n\n## 1. The Problem Congestion Control Solves\n\nThe Internet is a network of many flows sharing a finite set of links. Each flow sends packets; routers along the path have finite buffers. If the aggregate arrival rate at a bottleneck link exceeds its capacity, packets queue up. Queues cause delay; eventually they overflow and cause loss.\n\nTwo failure modes matter:\n\n- **Under-utilization**: too few packets in flight, so the bottleneck link sits idle.\n- **Over-utilization / congestion collapse**: too many packets in flight, so buffers fill, delay explodes, and (in the pathological case) lost packets are retransmitted by timers while the network keeps draining them \u2014 throughput collapses even though the link is 100% busy.\n\nCongestion control is a **distributed control loop**: each sender infers the state of the network from feedback it receives (delay, loss, ECN marks) and adjusts how much unacknowledged data it keeps in flight.\n\n### The core mechanism: window-based flow control\n\nA TCP sender maintains a **congestion window** (`cwnd`) in bytes. It may have at most `cwnd` bytes \"in flight\" (sent but not yet acknowledged) at any time:\n\n```\nbytes_in_flight = data_sent - data_acked\nsend_allowed    = min(cwnd, rwnd) - bytes_in_flight\n```\n\nwhere `rwnd",
+   "reasoning_chars": 1074,
+   "finish": "length",
+   "prompt_n": 54,
+   "prefill_tps": 268.3,
+   "gen_n": 600,
+   "decode_tps": 178.2
+  },
+  {
+   "wall_s": 3.5,
+   "content": "```php\n<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Http\\Controllers\\Api;\n\nuse App\\Http\\Controllers\\Controller;\nuse App\\Http\\Requests\\StoreInvoiceRequest;\nuse App\\Http\\Requests\\UpdateInvoiceRequest;\nuse App\\Models\\Invoice;\nuse App\\Models\\LineItem;\nuse Illuminate\\Http\\JsonResponse;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Http\\Resources\\Json\\AnonymousResourceCollection;\nuse Illuminate\\Support\\Facades\\DB;\n\nclass InvoiceController extends Controller\n{\n    /**\n     * GET /api/v1/invoices\n     */\n    public function index(Request $request): AnonymousResourceCollection\n    {\n        $perPage = min((int) $request->integer('per_page', 15), 100);\n\n        $invoices = Invoice::query()\n            ->with('lineItems')\n            ->withCount('lineItems')\n            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))\n            ->when($request->filled('customer_email'), fn ($q) => $q->where('customer_email', $request->string('customer_email')))\n            ->when($request->filled('search'), function ($q) use ($request) {\n                $term = '%'.$request->string('search')->value().'%';\n\n                $q->where(fn ($inner) => $inner\n                    ->",
+   "reasoning_chars": 1347,
+   "finish": "length",
+   "prompt_n": 52,
+   "prefill_tps": 320.1,
+   "gen_n": 600,
+   "decode_tps": 181.3
+  },
+  {
+   "wall_s": 3.7,
+   "content": "**The Forecast\n\n**The radio came ashore in a November gale, wrapped in oilcloth and tarred twine, as though the sea had posted it. Elias Vance carried it up the hundred and eleven steps, set it on the lamp room table, and found that it had no dial, no maker's name, and no cord. It ran on nothing. It played only weather.\n\nAt six each morning it spoke, in the flat voice of a harbor master reading the tide. *Southeast wind, eleven knots, veering southwest by noon. Rain after midnight. Low six meters.*\n\nThe first week Elias thought it a joke of some patient god. The second week he stopped locking the gallery door. By December he had built a shed for the boats and re-shingled the outbuilding, all on the strength of a machine that knew what tomorrow intended.\n\nThe fishermen of Cape Marrow came to distrust him and then to depend on him. He was never wrong. That was the strange part \u2014 not the accuracy, but the *ordinariness* of it. Fog, sleet, a hard frost with stars so sharp they hurt. Weather that meant nothing except that it would happen.\n\nThen, in February, the radio said: *Wind north-northeast, twenty knots. Rain. A small boat will want help.*\n\nElias sat very still. He had lived at the light for nineteen years and had never once been asked for help.",
+   "reasoning_chars": 1281,
+   "finish": "length",
+   "prompt_n": 46,
+   "prefill_tps": 293.8,
+   "gen_n": 600,
+   "decode_tps": 171.5
+  }
+ ],
+ "code": [
+  {
+   "wall_s": 1.3,
+   "content": "```python\ndef roman_to_int(s: str) -> int:\n    \"\"\"Convert a Roman numeral string to an integer.\n\n    Supports the standard seven symbols plus the four subtractive\n    combinations for each (e.g. IV, IX, XL, XC, CD, CM, M... as needed).\n    \"\"\"\n    values = {\n        \"I\": 1,\n        \"V\": 5,\n        \"X\": 10,\n        \"L\": 50,\n        \"C\": 100,\n        \"D\": 500,\n        \"M\": 1000,\n    }\n\n    total = 0\n    prev_value = 0\n\n    for ch in reversed(s.upper()):\n        if ch not in values:\n            raise ValueError(f\"Invalid Roman numeral character: {ch!r}\")\n        value = values[ch]\n        if value < prev_value:\n            total -= value\n        else:\n            total += value\n            prev_value = value\n\n    return total\n```",
+   "reasoning_chars": 24,
+   "finish": "stop",
+   "prompt_n": 53,
+   "prefill_tps": 302.5,
+   "gen_n": 232,
+   "decode_tps": 207.2,
+   "name": "roman",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 1.8,
+   "content": "```python\ndef merge_intervals(iv: list[list[int]]) -> list[list[int]]:\n    \"\"\"Merge overlapping (or touching) closed intervals and return them sorted.\n\n    Each interval is a list [start, end] with start <= end.\n    Two intervals are considered mergeable if they overlap or touch,\n    i.e. next_start <= current_end.\n\n    >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n    [[1, 6], [8, 10], [15, 18]]\n    >>> merge_intervals([[1, 4], [4, 5]])\n    [[1, 5]]\n    >>> merge_intervals([])\n    []\n    \"\"\"\n    if not iv:\n        return []\n\n    ordered = sorted((int(a), int(b)) for a, b in iv)\n    merged: list[list[int]] = [[ordered[0][0], ordered[0][1]]]\n\n    for start, end in ordered[1:]:\n        last = merged[-1]\n        if start <= last[1]:          # overlaps or touches -> extend\n            if end > last[1]:\n                last[1] = end\n        else:\n            merged.append([start, end])\n\n    return merged\n```",
+   "reasoning_chars": 118,
+   "finish": "stop",
+   "prompt_n": 62,
+   "prefill_tps": 303.7,
+   "gen_n": 322,
+   "decode_tps": 212.4,
+   "name": "intervals",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 3.3,
+   "content": "```python\nclass LRUCache:\n    \"\"\"Least Recently Used cache with O(1) get and put.\n\n    Uses a hash map plus a doubly linked list with sentinel head/tail nodes:\n    the most recently used entry sits right after the head, the least\n    recently used entry sits right before the tail.\n    \"\"\"\n\n    class _Node:\n        __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n        def __init__(self, key=None, value=None):\n            self.key = key\n            self.value = value\n            self.prev = None\n            self.next = None\n\n    def __init__(self, capacity: int):\n        if capacity < 0:\n            raise ValueError(\"capacity must be non-negative\")\n        self.capacity = capacity\n        self._map = {}\n        # Sentinel nodes avoid None-checks in the list manipulation.\n        self._head = self._Node()\n        self._tail = self._Node()\n        self._head.next = self._tail\n        self._tail.prev = self._head\n\n    # -- internal helpers -------------------------------------------------\n\n    def _unlink(self, node: \"_Node\") -> None:\n        node.prev.next = node.next\n        node.next.prev = node.prev\n        node.prev = node.next = None\n\n    def _push_front(self, node: \"_Node\") -> None:\n        node.next = self._head.next\n        node.prev = self._head\n        self._head.next.prev = node\n        self._head.next = node\n\n    # -- public API -------------------------------------------------------\n\n    def get(self, key) -> int:\n        node = self._map.get(key)\n        if node is None:\n            return -1\n        # Move to front: this key was just used.\n        self._unlink(node)\n        self._push_front(node)\n        return node.value\n\n    def put(self, key, value) -> None:\n        node = self._map.get(key)\n        if node is not None:\n            node.value = value\n            self._unlink(node)\n            self._push_front(node)\n            return\n\n        if self.capacity == 0:\n            return\n\n        node = self._Node(key, value)\n        self._map[key] = node\n        self._push_front(node)\n\n        if len(self._map) > self.capacity:\n            lru = self._tail.prev\n            self._unlink(lru)\n            del self._map[lru.key]\n\n    # -- convenience ------------------------------------------------------\n\n    def __len__(self) -> int:\n        return len(self._map)\n\n    def __contains__(self, key) -> bool:\n        return key in self._map\n```",
+   "reasoning_chars": 309,
+   "finish": "stop",
+   "prompt_n": 75,
+   "prefill_tps": 345.2,
+   "gen_n": 658,
+   "decode_tps": 219.4,
+   "name": "lru",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 2.3,
+   "content": "```python\nimport heapq\n\n\ndef shortest_path(n: int, edges: list[tuple[int, int, int]], src: int, dst: int) -> int:\n    \"\"\"\n    Shortest distance from `src` to `dst` in a directed weighted graph with\n    non-negative edge weights, using Dijkstra's algorithm.\n\n    Args:\n        n: number of nodes, assumed to be labeled 0..n-1.\n        edges: list of (u, v, w) meaning a directed edge u -> v with weight w >= 0.\n        src: source node.\n        dst: destination node.\n\n    Returns:\n        The shortest distance from src to dst, or -1 if dst is unreachable.\n    \"\"\"\n    if src == dst:\n        return 0\n\n    # Build adjacency list\n    adj: list[list[tuple[int, int]]] = [[] for _ in range(n)]\n    for u, v, w in edges:\n        if 0 <= u < n and 0 <= v < n:\n            adj[u].append((v, w))\n\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[src] = 0\n    heap: list[tuple[int, int]] = [(0, src)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > dist[u]:\n            continue\n        if u == dst:\n            return d\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return -1 if dist[dst] == INF else dist[dst]\n```",
+   "reasoning_chars": 180,
+   "finish": "stop",
+   "prompt_n": 80,
+   "prefill_tps": 368.8,
+   "gen_n": 434,
+   "decode_tps": 212.0,
+   "name": "dijkstra",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 9.4,
+   "content": "```python\ndef eval_expr(s: str) -> float:\n    \"\"\"Evaluate an arithmetic expression with + - * / unary minus and\n    parentheses, respecting precedence, without eval/exec/ast.\n\n    Grammar (recursive descent):\n        expr   := term (('+' | '-') term)*\n        term   := unary (('*' | '/') unary)*\n        unary  := ('+' | '-') unary | primary\n        primary:= NUMBER | '(' expr ')'\n\n    Numbers may be integers, decimals ('.5', '3.14') or use exponent\n    notation ('1e3', '2.5E-2').  Whitespace is ignored.\n\n    Raises ValueError on malformed input and ZeroDivisionError on x / 0.\n    \"\"\"\n    i = 0\n    n = len(s)\n\n    def skip_ws() -> None:\n        nonlocal i\n        while i < n and s[i].isspace():\n            i += 1\n\n    def parse_number() -> float:\n        nonlocal i\n        start = i\n        while i < n and s[i].isdigit():\n            i += 1\n        if i < n and s[i] == '.':\n            i += 1\n            while i < n and s[i].isdigit():\n                i += 1\n        if i == start or (i == start + 1 and s[start] == '.'):\n            raise ValueError(\"expected a number\")\n        # optional exponent part (backtrack if malformed, e.g. \"2e\")\n        if i < n and s[i] in 'eE':\n            save = i\n            i += 1\n            if i < n and s[i] in '+-':\n                i += 1\n            if i < n and s[i].isdigit():\n                while i < n and s[i].isdigit():\n                    i += 1\n            else:\n                i = save\n        return float(s[start:i])\n\n    def parse_primary() -> float:\n        nonlocal i\n        skip_ws()\n        if i >= n:\n            raise ValueError(\"unexpected end of expression\")\n        ch = s[i]\n        if ch == '(':\n            i += 1\n            value = parse_expr()\n            skip_ws()\n            if i >= n or s[i] != ')':\n                raise ValueError(\"missing closing parenthesis\")\n            i += 1\n            return value\n        if ch.isdigit() or ch == '.':\n            return parse_number()\n        raise ValueError(f\"unexpected character {ch!r} at position {i}\")\n\n    def parse_unary() -> float:\n        nonlocal i\n        skip_ws()\n        if i < n and s[i] == '-':\n            i += 1\n            return -parse_unary()\n        if i < n and s[i] == '+':\n            i += 1\n            return parse_unary()\n        return parse_primary()\n\n    def parse_term() -> float:\n        value = parse_unary()\n        while True:\n            skip_ws()\n            if i < n and s[i] in '*/':\n                op = s[i]\n                i += 1\n                rhs = parse_unary()\n                if op == '*':\n                    value *= rhs\n                else:\n                    if rhs == 0.0:\n                        raise ZeroDivisionError(\"division by zero\")\n                    value /= rhs\n            else:\n                return value\n\n    def parse_expr() -> float:\n        value = parse_term()\n        while True:\n            skip_ws()\n            if i < n and s[i] in '+-':\n                op = s[i]\n                i += 1\n                rhs = parse_term()\n                value = value + rhs if op == '+' else value - rhs\n            else:\n                return value\n\n    result = parse_expr()\n    skip_ws()\n    if i != n:\n        raise ValueError(f\"unexpected trailing input at position {i}\")\n    return float(result)\n```",
+   "reasoning_chars": 4432,
+   "finish": "stop",
+   "prompt_n": 68,
+   "prefill_tps": 388.3,
+   "gen_n": 2029,
+   "decode_tps": 220.3,
+   "name": "tokenize",
+   "passed": false,
+   "err": "^^^^^^^^^^^^\n  File \"/tmp/tmpr02bkzms.py\", line 96, in parse_expr\n    value = parse_term()\n            ^^^^^^^^^^^^\n  File \"/tmp/tmpr02bkzms.py\", line 82, in parse_term\n    if i < n and s[i] in '*/':\n       ^\nUnboundLocalError: cannot access local variable 'i' where it is not associated with a value"
+  }
+ ],
+ "long": {
+  "wall_s": 11.1,
+  "content": "7319-KESTREL",
+  "reasoning_chars": 79,
+  "finish": "stop",
+  "prompt_n": 38247,
+  "prefill_tps": 3519.6,
+  "gen_n": 35,
+  "decode_tps": 157.6,
+  "needle_found": true
+ },
+ "summary": {
+  "decode_avg": 177.0,
+  "code_pass": 4,
+  "code_total": 5,
+  "code_tokens": 3675,
+  "code_wall_s": 18.1
+ }
+}

@@ -1,0 +1,149 @@
+{
+ "label": "qwen4-agent",
+ "speed": [
+  {
+   "wall_s": 3.9,
+   "content": "# TCP Congestion Control: A Detailed Explanation\n\n## 1. The Problem Being Solved\n\nA sender and receiver on the Internet are separated by a path whose capacity they don't know, and whose bottleneck link is shared with many other flows they can't see. Routers along the path have finite buffer memory. If senders push data faster than the bottleneck can drain it, two things happen:\n\n- **Queue buildup** at the bottleneck \u2192 increased latency (and, if the queue is long, latency that stays high even after the traffic stops).\n- **Queue overflow** \u2192 dropped packets \u2192 wasted capacity, since TCP's default recovery discards the lost segment's information.\n\nCongestion control is a **distributed feedback control loop**: each sender infers the state of the network from what it observes at the endpoints (delay and loss) and adjusts its rate of injection accordingly. There is no explicit signaling from routers in the classic design \u2014 the network is a black box, and the sender performs system identification through probing.\n\nThe fundamental tension is **utilization vs. delay vs. fairness**:\n- Push hard \u2192 high utilization, but long queues and unfairness (flows with shorter RTTs or more packets in flight grab more bandwidth).\n- Push gently \u2192 low delay and fairness, but idle capacity.\n\nEvery algorithm discussed below is a different point in this trade-off space, and each is a response to a specific historical failure mode.\n\n---\n\n## 2. Core",
+   "reasoning_chars": 1077,
+   "finish": "length",
+   "prompt_n": 54,
+   "prefill_tps": 421.8,
+   "gen_n": 600,
+   "decode_tps": 160.6
+  },
+  {
+   "wall_s": 3.9,
+   "content": "```php\n<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Http\\Controllers\\Api;\n\nuse App\\Http\\Controllers\\Controller;\nuse App\\Http\\Requests\\StoreInvoiceRequest;\nuse App\\Http\\Requests\\UpdateInvoiceRequest;\nuse App\\Models\\Invoice;\nuse App\\Models\\InvoiceLineItem;\nuse Illuminate\\Http\\JsonResponse;\nuse Illuminate\\Http\\Request;\nuse Illuminate\\Http\\Resources\\Json\\AnonymousResourceCollection;\n\nfinal class InvoiceController extends Controller\n{\n    /**\n     * GET /api/v1/invoices\n     */\n    public function index(Request $request): AnonymousResourceCollection\n    {\n        $invoices = Invoice::query()\n            ->with('lineItems')\n            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')))\n            ->when($request->filled('customer'), fn ($query) => $query->where('customer_name', 'like', '%'.$request->string('customer').'%'))\n            ->when($request->filled('from'), fn ($query) => $query->whereDate('issued_at', '>=', $request->date('from')))\n            ->when($request->filled('to'), fn ($query) => $query->whereDate('issued_at', '<=', $request->date('to')))\n            ->latest('issued_at')\n            ->latest('id')\n            ->paginate((int",
+   "reasoning_chars": 1274,
+   "finish": "length",
+   "prompt_n": 52,
+   "prefill_tps": 496.6,
+   "gen_n": 600,
+   "decode_tps": 160.9
+  },
+  {
+   "wall_s": 3.9,
+   "content": "**The Barometer of Small Mercies**\n\nThe radio came ashore after the February gales, wedged in the wrack above the tideline like something the sea had thought better of sending back. Elias Vance carried it up the hundred and twelve steps with his coat dripping on the lantern-room floor. It was a cabinet set, walnut, the kind that had sat in parlors when his mother was a girl. There was no maker's plate. When he plugged it into the generator's tender current, the dial lit a soft amber, and a voice came on \u2014 flat, unhurried, the voice of a man reading a shopping list.\n\n*Tomorrow: wind southeast, veering to north by midnight. Force seven in the morning, falling to four by evening. Rain beginning at three. Visibility poor. Barometer two-nine-four and dropping.*\n\nElias checked the glass on the wall. It read three-oh-one and steady. He checked the sky through the lantern glass. Not a cloud.\n\nHe secured the shutters anyway. He always secured the shutters. But in the morning the wind came exactly as promised, and he stood in the gallery with his hands shaking, not from cold, but from the strange vertigo of being *right* before anything had happened.\n\nHe told no one. It seemed indecent, like announcing a dream.\n\nBut word travels down a coast. A fisherman from the cove noticed that Vance had hauled",
+   "reasoning_chars": 1283,
+   "finish": "length",
+   "prompt_n": 46,
+   "prefill_tps": 456.2,
+   "gen_n": 600,
+   "decode_tps": 159.6
+  }
+ ],
+ "code": [
+  {
+   "wall_s": 1.9,
+   "content": "```python\ndef roman_to_int(s: str) -> int:\n    \"\"\"Convert a Roman numeral string to an integer.\n\n    Supports the standard seven symbols plus the four common subtractive\n    pairs (IV, IX, XL, XC, CD, CM, and also M for 1000).\n\n    Args:\n        s: A Roman numeral, e.g. \"MCMXCIV\".\n\n    Returns:\n        The integer value of the numeral.\n\n    Raises:\n        ValueError: If the string contains an unknown symbol.\n    \"\"\"\n    values = {\n        \"I\": 1,\n        \"V\": 5,\n        \"X\": 10,\n        \"L\": 50,\n        \"C\": 100,\n        \"D\": 500,\n        \"M\": 1000,\n    }\n\n    total = 0\n    prev_value = 0\n\n    for ch in reversed(s.upper()):\n        if ch not in values:\n            raise ValueError(f\"Invalid Roman numeral character: {ch!r}\")\n        value = values[ch]\n        if value < prev_value:\n            total -= value\n        else:\n            total += value\n            prev_value = value\n\n    return total\n```",
+   "reasoning_chars": 24,
+   "finish": "stop",
+   "prompt_n": 53,
+   "prefill_tps": 505.7,
+   "gen_n": 283,
+   "decode_tps": 162.2,
+   "name": "roman",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 2.6,
+   "content": "```python\ndef merge_intervals(iv: list[list[int]]) -> list[list[int]]:\n    \"\"\"Merge overlapping (or touching) closed intervals.\n\n    Args:\n        iv: A list of intervals, each given as ``[start, end]`` with\n            ``start <= end``.\n\n    Returns:\n        A new list of merged intervals, sorted by start (then by end).\n        An empty input yields an empty list.\n\n    Examples:\n        >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n        [[1, 6], [8, 10], [15, 18]]\n        >>> merge_intervals([[1, 2], [2, 3]])   # touching intervals merge\n        [[1, 3]]\n        >>> merge_intervals([])\n        []\n    \"\"\"\n    if not iv:\n        return []\n\n    # Sort by start, breaking ties by end.\n    ordered = sorted((list(pair) for pair in iv), key=lambda p: (p[0], p[1]))\n\n    merged: list[list[int]] = [ordered[0]]\n    for start, end in ordered[1:]:\n        last = merged[-1]\n        # `start <= last[1]` also covers touching intervals like [1, 2], [2, 3].\n        if start <= last[1]:\n            if end > last[1]:\n                last[1] = end\n        else:\n            merged.append([start, end])\n\n    return merged\n```",
+   "reasoning_chars": 179,
+   "finish": "stop",
+   "prompt_n": 62,
+   "prefill_tps": 495.9,
+   "gen_n": 395,
+   "decode_tps": 163.7,
+   "name": "intervals",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 3.8,
+   "content": "```python\nclass LRUCache:\n    \"\"\"Least Recently Used cache with O(1) get and put.\n\n    Uses a hash map plus a doubly linked list: the list head holds the\n    most recently used entry, the tail holds the least recently used one.\n    \"\"\"\n\n    class _Node:\n        __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n        def __init__(self, key, value):\n            self.key = key\n            self.value = value\n            self.prev = None\n            self.next = None\n\n    def __init__(self, capacity: int):\n        if capacity <= 0:\n            raise ValueError(\"capacity must be positive\")\n        self.capacity = capacity\n        self._map = {}\n        # Sentinel head/tail nodes avoid None checks in the list helpers.\n        self._head = self._Node(None, None)\n        self._tail = self._Node(None, None)\n        self._head.next = self._tail\n        self._tail.prev = self._head\n\n    # --- internal doubly linked list helpers -------------------------------\n\n    def _unlink(self, node: \"_Node\") -> None:\n        node.prev.next = node.next\n        node.next.prev = node.prev\n        node.prev = node.next = None\n\n    def _push_front(self, node: \"_Node\") -> None:\n        node.next = self._head.next\n        node.prev = self._head\n        self._head.next.prev = node\n        self._head.next = node\n\n    # --- public API --------------------------------------------------------\n\n    def get(self, key) -> int:\n        node = self._map.get(key)\n        if node is None:\n            return -1\n        self._unlink(node)      # move to front => most recently used\n        self._push_front(node)\n        return node.value\n\n    def put(self, key, value) -> None:\n        node = self._map.get(key)\n        if node is not None:    # update existing entry\n            node.value = value\n            self._unlink(node)\n            self._push_front(node)\n            return\n\n        if len(self._map) >= self.capacity:  # evict least recently used\n            lru = self._tail.prev\n            self._unlink(lru)\n            del self._map[lru.key]\n\n        node = self._Node(key, value)\n        self._map[key] = node\n        self._push_front(node)\n\n    def __len__(self) -> int:\n        return len(self._map)\n\n    def __contains__(self, key) -> bool:\n        return key in self._map\n```",
+   "reasoning_chars": 80,
+   "finish": "stop",
+   "prompt_n": 75,
+   "prefill_tps": 558.9,
+   "gen_n": 593,
+   "decode_tps": 164.2,
+   "name": "lru",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 2.5,
+   "content": "```python\nimport heapq\n\n\ndef shortest_path(n: int, edges: list[tuple[int, int, int]], src: int, dst: int) -> int:\n    \"\"\"\n    Shortest distance from `src` to `dst` in a directed weighted graph with\n    non-negative edge weights.\n\n    n     : number of vertices, assumed to be labeled 0..n-1\n    edges : list of (u, v, w) meaning a directed edge u -> v with weight w >= 0\n    src   : source vertex\n    dst   : destination vertex\n\n    Returns the shortest distance, or -1 if dst is unreachable from src.\n    \"\"\"\n    if src == dst:\n        return 0\n\n    # Build adjacency list\n    adj: list[list[tuple[int, int]]] = [[] for _ in range(n)]\n    for u, v, w in edges:\n        adj[u].append((v, w))\n\n    INF = float(\"inf\")\n    dist = [INF] * n\n    dist[src] = 0\n\n    heap: list[tuple[int, int]] = [(0, src)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > dist[u]:\n            continue  # stale entry\n        if u == dst:\n            return d\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return -1 if dist[dst] == INF else dist[dst]\n```",
+   "reasoning_chars": 106,
+   "finish": "stop",
+   "prompt_n": 80,
+   "prefill_tps": 597.6,
+   "gen_n": 381,
+   "decode_tps": 163.6,
+   "name": "dijkstra",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 13.7,
+   "content": "```python\ndef eval_expr(s: str) -> float:\n    \"\"\"Evaluate an arithmetic expression with + - * / unary minus and\n    parentheses, respecting precedence.  No eval/exec/ast used.\n\n    Grammar (recursive descent):\n        expr   := term (('+' | '-') term)*\n        term   := unary (('*' | '/') unary)*\n        unary  := ('+' | '-') unary | primary\n        primary:= NUMBER | '(' expr ')'\n\n    >>> eval_expr(\"2 + 3 * 4\")\n    14.0\n    >>> eval_expr(\"(2 + 3) * -4 / 2\")\n    -10.0\n    >>> eval_expr(\"-(2 - 8) * (1 + 0.5)\")\n    9.0\n    \"\"\"\n    tokens = _tokenize(s)\n    pos = 0  # index of the token currently being looked at\n\n    def peek():\n        return tokens[pos] if pos < len(tokens) else None\n\n    def parse_expr():\n        nonlocal pos\n        value = parse_term()\n        while peek() in ('+', '-'):\n            op = tokens[pos]\n            pos += 1\n            rhs = parse_term()\n            value = value + rhs if op == '+' else value - rhs\n        return value\n\n    def parse_term():\n        nonlocal pos\n        value = parse_unary()\n        while peek() in ('*', '/'):\n            op = tokens[pos]\n            pos += 1\n            rhs = parse_unary()\n            if op == '*':\n                value *= rhs\n            else:\n                if rhs == 0.0:\n                    raise ZeroDivisionError(\"division by zero in expression\")\n                value /= rhs\n        return value\n\n    def parse_unary():\n        nonlocal pos\n        t = peek()\n        if t == '-':\n            pos += 1\n            return -parse_unary()\n        if t == '+':\n            pos += 1\n            return parse_unary()\n        return parse_primary()\n\n    def parse_primary():\n        nonlocal pos\n        t = peek()\n        if t is None:\n            raise ValueError(\"unexpected end of expression\")\n        if t == '(':\n            pos += 1\n            value = parse_expr()\n            if peek() != ')':\n                raise ValueError(\"missing closing parenthesis\")\n            pos += 1\n            return value\n        if t in ('+', '-', '*', '/'):\n            raise ValueError(\"unexpected operator %r\" % t)\n        pos += 1\n        return float(t)  # numeric token\n\n    if not tokens:\n        raise ValueError(\"empty expression\")\n    result = parse_expr()\n    if pos != len(tokens):\n        raise ValueError(\"unexpected token %r\" % tokens[pos])\n    return float(result)\n\n\ndef _tokenize(s: str):\n    \"\"\"Split an expression into number strings and single-character operators.\"\"\"\n    tokens = []\n    i, n = 0, len(s)\n    while i < n:\n        c = s[i]\n        if c.isspace():\n            i += 1\n        elif c in '+-*/()':\n            tokens.append(c)\n            i += 1\n        elif c.isdigit() or c == '.':\n            j, seen_dot = i, False\n            while j < n and (s[j].isdigit() or (s[j] == '.' and not seen_dot)):\n                seen_dot = seen_dot or s[j] == '.'\n                j += 1\n            if j < n and s[j] in 'eE':          # optional exponent part\n                k = j + 1\n                if k < n and s[k] in '+-':\n                    k += 1\n                if k < n and s[k].isdigit():\n                    while k < n and s[k].isdigit():\n                        k += 1\n                    j = k\n            tokens.append(s[i:j])\n            i = j\n        else:\n            raise ValueError(\"unexpected character %r at position %d\" % (c, i))\n    return tokens\n\n\nif __name__ == \"__main__\":\n    assert eval_expr(\"1+2*3\") == 7.0\n    assert eval_expr(\"(1+2)*3\") == 9.0\n    assert eval_expr(\"-3 + 4\") == 1.0\n    assert eval_expr(\"2 * -3\") == -6.0\n    assert eval_expr(\"--5\") == 5.0\n    assert eval_expr(\" 1.5 / .5 + (2 - 8) \") == 0.0\n    assert eval_expr(\"1e3 + 2\") == 1002.0\n    print(\"all tests passed\")\n```",
+   "reasoning_chars": 4567,
+   "finish": "stop",
+   "prompt_n": 68,
+   "prefill_tps": 596.9,
+   "gen_n": 2216,
+   "decode_tps": 163.1,
+   "name": "tokenize",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 4.7,
+   "content": "```python\ndef is_match(s: str, p: str) -> bool:\n    \"\"\"Return True if `p` matches `s` entirely.\n\n    Rules:\n      '.' matches any single character.\n      '*' matches zero or more repetitions of the preceding element.\n\n    Uses dynamic programming (no `re` module).\n    Time:  O(len(s) * len(p))\n    Space: O(len(s) * len(p))\n    \"\"\"\n    n, m = len(s), len(p)\n\n    # Collapse \"x*\" runs that repeat the same element (e.g. \"a*a*\" -> \"a*\"),\n    # which keeps the table small and speeds things up.\n    compact = []\n    for ch in p:\n        if (\n            ch == \"*\"\n            and compact\n            and compact[-1] != \"*\"\n        ):\n            compact.append(ch)\n        elif (\n            ch == \"*\"\n            and len(compact) >= 2\n            and compact[-2] == compact[-3]\n        ):\n            continue  # redundant repetition of the same element\n        else:\n            compact.append(ch)\n    p = \"\".join(compact)\n    m = len(p)\n\n    dp = [[False] * (m + 1) for _ in range(n + 1)]\n    dp[0][0] = True\n\n    # Empty string matches patterns like \"a*\", \"a*b*\", \".*\"\n    for j in range(2, m + 1):\n        if p[j - 1] == \"*\":\n            dp[0][j] = dp[0][j - 2]\n\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if p[j - 1] == \"*\":\n                # Zero occurrences of p[j-2], or one more occurrence.\n                dp[i][j] = dp[i][j - 2] or (\n                    dp[i - 1][j] and (p[j - 2] == \".\" or p[j - 2] == s[i - 1])\n                )\n            else:\n                dp[i][j] = dp[i - 1][j - 1] and (\n                    p[j - 1] == \".\" or p[j - 1] == s[i - 1]\n                )\n\n    return dp[n][m]\n```",
+   "reasoning_chars": 497,
+   "finish": "stop",
+   "prompt_n": 76,
+   "prefill_tps": 621.6,
+   "gen_n": 734,
+   "decode_tps": 162.4,
+   "name": "regex",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 40.3,
+   "content": "```python\ndef solve_sudoku(board: list[list[int]]) -> list[list[int]]:\n    \"\"\"\n    Solve a 9x9 Sudoku board where 0 marks an empty cell.\n\n    Strategy:\n      * bitmask candidate sets for every cell (O(1) candidate queries)\n      * constraint propagation (naked singles + hidden singles)\n      * backtracking with the minimum-remaining-values (MRV) heuristic\n\n    Even the hardest known 17-clue puzzles solve in a few milliseconds.\n\n    Returns the solved board as a new list of lists (the input is untouched).\n    If the puzzle is unsolvable/contradictory, the board is returned as-is.\n    \"\"\"\n    grid = [[int(v) for v in row] for row in board]\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n    POP = [bin(i).count(\"1\") for i in range(512)]          # popcount table\n    FULL = 0x1FF\n\n    # ---- units (rows, columns, boxes) -------------------------------------\n    units: list[list[tuple[int, int]]] = []\n    for r in range(9):\n        units.append([(r, c) for c in range(9)])\n    for c in range(9):\n        units.append([(r, c) for r in range(9)])\n    for br in range(3):\n        for bc in range(3):\n            units.append([(br * 3 + i, bc * 3 + j) for i in range(3) for j in range(3)])\n\n    # ---- seed the board with the given clues ------------------------------\n    for r in range(9):\n        for c in range(9):\n            v = grid[r][c]\n            if v:\n                bit = 1 << (v - 1)\n                b = (r // 3) * 3 + c // 3\n                if (rows[r] | cols[c] | boxes[b]) & bit:\n                    return grid                              # contradictory input\n                rows[r] |= bit\n                cols[c] |= bit\n                boxes[b] |= bit\n\n    def candidates(r: int, c: int) -> int:\n        return ~(rows[r] | cols[c] | boxes[(r // 3) * 3 + c // 3]) & FULL\n\n    def place(r: int, c: int, v: int) -> None:\n        grid[r][c] = v\n        bit = 1 << (v - 1)\n        rows[r] |= bit\n        cols[c] |= bit\n        boxes[(r // 3) * 3 + c // 3] |= bit\n\n    def remove(r: int, c: int, v: int) -> None:\n        grid[r][c] = 0\n        bit = 1 << (v - 1)\n        rows[r] &= ~bit\n        cols[c] &= ~bit\n        boxes[(r // 3) * 3 + c // 3] &= ~bit\n\n    def propagate(log: list[tuple[int, int]]) -> bool:\n        \"\"\"Fill every forced cell; log placements so they can be undone.\"\"\"\n        changed = True\n        while changed:\n            changed = False\n            # naked singles\n            for r in range(9):\n                for c in range(9):\n                    if grid[r][c] == 0:\n                        mask = candidates(r, c)\n                        if not mask:\n                            return False\n                        if POP[mask] == 1:\n                            place(r, c, mask.bit_length())\n                            log.append((r, c))\n                            changed = True\n            # hidden singles\n            for unit in units:\n                for v in range(1, 10):\n                    bit = 1 << (v - 1)\n                    spots: list[tuple[int, int]] = []\n                    for r, c in unit:\n                        if grid[r][c] == v:\n                            spots = []\n                            break\n                        if candidates(r, c) & bit:\n                            spots.append((r, c))\n                    if not spots:\n                        continue\n                    if len(spots) == 1:\n                        r, c = spots[0]\n                        place(r, c, v)\n                        log.append((r, c))\n                        changed = True\n        return True\n\n    def best_cell() -> tuple[int, int, int]:\n        \"\"\"Empty cell with the fewest candidates (-1,-1,0 if solved/dead end).\"\"\"\n        best_r = best_c = -1\n        best_cnt = 10\n        best_mask = 0\n        for r in range(9):\n            for c in range(9):\n                if grid[r][c] == 0:\n                    mask = candidates(r, c)\n                    cnt = POP[mask]\n                    if cnt == 0:\n                        return (-1, -1, 0)\n                    if cnt < best_cnt:\n                        best_cnt, best_r, best_c, best_mask = cnt, r, c, mask\n                        if cnt == 1:\n                            return (r, c, mask)\n        return (best_r, best_c, best_mask)\n\n    def search() -> bool:\n        log: list[tuple[int, int]] = []\n        ok = propagate(log)\n        if ok:\n            r, c, mask = best_cell()\n            if r < 0:\n                ok = True\n            else:\n                while mask:\n                    bit = mask & -mask\n                    mask ^= bit\n                    v = bit.bit_length()\n                    place(r, c, v)\n                    sub: list[tuple[int, int]] = []\n                    if propagate(sub) and search():\n                        return True\n                    for rr, cc in reversed(sub):\n                        remove(rr, cc, grid[rr][cc])\n                    remove(r, c, v)\n                ok = False\n        for rr, cc in reversed(log):\n            remove(rr, cc, grid[rr][cc])\n        return ok\n\n    search()\n    return grid\n\n\nif __name__ == \"__main__\":\n    import time\n\n    puzzles = [\n        \"530070000600195000098000060800000000400803000017000000900006000800060003004000057\",\n        \"800000000003605000020000000050070000000040000000010000000000030000000059045000000\",\n        \"000000012060030400050800000007500090004700200080006900000001060001040005060000000\",\n    ]\n    for p in puzzles:\n        b = [[int(ch) for ch in p[r * 9:(r + 1) * 9]] for r in range(9)]\n        t = time.perf_counter()\n        sol = solve_sudoku(b)\n        print(f\"solved in {(time.perf_counter() - t) * 1000:.2f} ms\")\n        for row in sol:\n            print(\"\".join(map(str, row)))\n        print()\n```",
+   "reasoning_chars": 17005,
+   "finish": "stop",
+   "prompt_n": 74,
+   "prefill_tps": 621.1,
+   "gen_n": 6452,
+   "decode_tps": 160.8,
+   "name": "sudoku",
+   "passed": false,
+   "err": " and search():\n                          ^^^^^^^^\n  [Previous line repeated 4 more times]\n  File \"/tmp/tmpup5t0xty.py\", line 134, in search\n    remove(rr, cc, grid[rr][cc])\n  File \"/tmp/tmpup5t0xty.py\", line 58, in remove\n    bit = 1 << (v - 1)\n          ~~^^~~~~~~~~\nValueError: negative shift count"
+  },
+  {
+   "wall_s": 41.0,
+   "content": "```python\ndef count_palindromic_subsequences(s: str) -> int:\n    MOD = 10**9 + 7\n    n = len(s)\n    if n == 0:\n        return 0\n\n    # dp[i][j] = number of distinct non-empty palindromic subsequences of s[i..j]\n    # (diagonals i - j are constant, so only the difference is stored)\n    dp = [[0] * n for _ in range(n)]\n\n    for d in range(1, n):\n        for i in range(n - d):\n            j = i + d\n            if s[i] == s[j]:\n                # every palindrome of s[i..j] either lies inside s[i+1..j-1],\n                # or starts (equivalently ends) with c = s[i] = s[j];\n                # the latter set is {\"c\"} U {c + p + c : p in P(i+1,j-1)}\n                inner = dp[i + 1][j - 1] if d > 1 else 0\n                dp[i][j] = (2 * inner + 1) % MOD\n            else:\n                # no palindrome can use both endpoints, so inclusion-exclusion applies\n                a = dp[i + 1][j]\n                b = dp[i][j - 1]\n                c = dp[i + 1][j - 1] if d > 1 else 0\n                dp[i][j] = (a + b - c) % MOD\n\n    return dp[0][n - 1] % MOD\n```",
+   "reasoning_chars": 17738,
+   "finish": "stop",
+   "prompt_n": 90,
+   "prefill_tps": 693.0,
+   "gen_n": 6506,
+   "decode_tps": 159.5,
+   "name": "palsubseq",
+   "passed": false,
+   "err": "Traceback (most recent call last):\n  File \"/tmp/tmpmohs17lc.py\", line 30, in <module>\n    assert count_palindromic_subsequences('bccb')==6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+  }
+ ],
+ "long": null,
+ "summary": {
+  "decode_avg": 160.4,
+  "code_pass": 6,
+  "code_total": 8,
+  "code_tokens": 17560,
+  "code_wall_s": 110.5
+ }
+}

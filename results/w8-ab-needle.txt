@@ -1,0 +1,24 @@
+== new copies=4
+prompt 30102 tok, prefill 1839 tok/s, decode 277.9 tok/s, wall 20s
+code: True | name: True | Vault code: 7319-KESTREL, Courier's name: Odalys Brennan
+== new copies=16
+prompt 119645 tok, prefill 1427 tok/s, decode 314.8 tok/s, wall 87s
+code: False | name: False | 
+== old copies=4
+prompt 30102 tok, prefill 1776 tok/s, decode 274.4 tok/s, wall 20s
+code: True | name: True | Vault code: 7319-KESTREL, Courier's name: Odalys Brennan
+== old copies=16
+prompt 119645 tok, prefill 1381 tok/s, decode 310.4 tok/s, wall 90s
+code: False | name: False | 
+== new copies=4
+prompt 30102 tok, prefill 1778 tok/s, decode 275.2 tok/s, wall 20s
+code: True | name: True | Vault code: 7319-KESTREL, Courier's name: Odalys Brennan
+== new copies=16
+prompt 119645 tok, prefill 1400 tok/s, decode 313.8 tok/s, wall 89s
+code: False | name: False | 
+== old copies=4
+prompt 30102 tok, prefill 1759 tok/s, decode 273.7 tok/s, wall 21s
+code: True | name: True | Vault code: 7319-KESTREL, Courier's name: Odalys Brennan
+== old copies=16
+prompt 119645 tok, prefill 1374 tok/s, decode 310.4 tok/s, wall 91s
+code: False | name: False | 

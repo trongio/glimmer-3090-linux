@@ -1,0 +1,149 @@
+{
+ "label": "glimmer-int4lora-1m-q41",
+ "speed": [
+  {
+   "wall_s": 8.5,
+   "content": "",
+   "reasoning_chars": 2255,
+   "finish": "length",
+   "prompt_n": 182,
+   "prefill_tps": 669.4,
+   "gen_n": 600,
+   "decode_tps": 72.7
+  },
+  {
+   "wall_s": 9.5,
+   "content": "",
+   "reasoning_chars": 2857,
+   "finish": "length",
+   "prompt_n": 182,
+   "prefill_tps": 749.8,
+   "gen_n": 600,
+   "decode_tps": 65.1
+  },
+  {
+   "wall_s": 7.2,
+   "content": "",
+   "reasoning_chars": 2390,
+   "finish": "length",
+   "prompt_n": 173,
+   "prefill_tps": 713.2,
+   "gen_n": 600,
+   "decode_tps": 86.3
+  }
+ ],
+ "code": [
+  {
+   "wall_s": 4.7,
+   "content": "```python\ndef roman_to_int(s: str) -> int:\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    prev = 0\n    for ch in reversed(s.upper()):\n        val = values[ch]\n        if val < prev:\n            total -= val\n        else:\n            total += val\n        prev = val\n    return total\n```",
+   "reasoning_chars": 1558,
+   "finish": "stop",
+   "prompt_n": 183,
+   "prefill_tps": 719.0,
+   "gen_n": 490,
+   "decode_tps": 110.4,
+   "name": "roman",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 4.5,
+   "content": "```python\ndef merge_intervals(iv: list[list[int]]) -> list[list[int]]:\n    if not iv:\n        return []\n    sorted_iv = sorted(iv, key=lambda x: (x[0], x[1]))\n    merged: list[list[int]] = [list(sorted_iv[0])]\n    for start, end in sorted_iv[1:]:\n        if start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n    return merged\n```",
+   "reasoning_chars": 1677,
+   "finish": "stop",
+   "prompt_n": 193,
+   "prefill_tps": 741.6,
+   "gen_n": 526,
+   "decode_tps": 122.9,
+   "name": "intervals",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 4.3,
+   "content": "```python\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key) -> int:\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```",
+   "reasoning_chars": 1703,
+   "finish": "stop",
+   "prompt_n": 205,
+   "prefill_tps": 742.5,
+   "gen_n": 540,
+   "decode_tps": 134.9,
+   "name": "lru",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 8.6,
+   "content": "```python\nimport heapq\n\n\ndef shortest_path(n: int, edges: list[tuple[int, int, int]], src: int, dst: int) -> int:\n    if src == dst:\n        return 0\n\n    adj: dict[int, list[tuple[int, int]]] = {}\n    for u, v, w in edges:\n        adj.setdefault(u, []).append((v, w))\n\n    dist: dict[int, int] = {src: 0}\n    heap: list[tuple[int, int]] = [(0, src)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d != dist.get(u):\n            continue\n        if u == dst:\n            return d\n        for v, w in adj.get(u, ()):\n            nd = d + w\n            if nd < dist.get(v, float(\"inf\")):\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return dist.get(dst, -1)\n```",
+   "reasoning_chars": 2957,
+   "finish": "stop",
+   "prompt_n": 210,
+   "prefill_tps": 749.8,
+   "gen_n": 1002,
+   "decode_tps": 120.4,
+   "name": "dijkstra",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 11.4,
+   "content": "```python\ndef eval_expr(s: str) -> float:\n    tokens = []\n    i = 0\n    n = len(s)\n    while i < n:\n        c = s[i]\n        if c.isspace():\n            i += 1\n        elif c.isdigit() or c == '.':\n            start = i\n            has_digit = False\n            while i < n and s[i].isdigit():\n                i += 1\n                has_digit = True\n            if i < n and s[i] == '.':\n                i += 1\n                while i < n and s[i].isdigit():\n                    i += 1\n                    has_digit = True\n            if not has_digit:\n                raise ValueError(\"Invalid number\")\n            if i < n and s[i] in 'eE':\n                j = i + 1\n                if j < n and s[j] in '+-':\n                    j += 1\n                if j < n and s[j].isdigit():\n                    i = j\n                    while i < n and s[i].isdigit():\n                        i += 1\n            tokens.append(float(s[start:i]))\n        elif c in '+-*/()':\n            tokens.append(c)\n            i += 1\n        else:\n            raise ValueError(f\"Invalid character: {c!r}\")\n\n    pos = 0\n\n    def parse_expression() -> float:\n        nonlocal pos\n        value = parse_term()\n        while pos < len(tokens) and tokens[pos] in ('+', '-'):\n            op = tokens[pos]\n            pos += 1\n            rhs = parse_term()\n            value = value + rhs if op == '+' else value - rhs\n        return value\n\n    def parse_term() -> float:\n        nonlocal pos\n        value = parse_factor()\n        while pos < len(tokens) and tokens[pos] in ('*', '/'):\n            op = tokens[pos]\n            pos += 1\n            rhs = parse_factor()\n            value = value * rhs if op == '*' else value / rhs\n        return value\n\n    def parse_factor() -> float:\n        nonlocal pos\n        if pos < len(tokens) and tokens[pos] == '-':\n            pos += 1\n            return -parse_factor()\n        if pos < len(tokens) and tokens[pos] == '+':\n            pos += 1\n            return parse_factor()\n        return parse_primary()\n\n    def parse_primary() -> float:\n        nonlocal pos\n        if pos >= len(tokens):\n            raise ValueError(\"Unexpected end of expression\")\n        tok = tokens[pos]\n        if isinstance(tok, float):\n            pos += 1\n            return tok\n        if tok == '(':\n            pos += 1\n            value = parse_expression()\n            if pos >= len(tokens) or tokens[pos] != ')':\n                raise ValueError(\"Missing closing parenthesis\")\n            pos += 1\n            return value\n        raise ValueError(f\"Unexpected token: {tok!r}\")\n\n    result = parse_expression()\n    if pos != len(tokens):\n        raise ValueError(\"Unexpected trailing input\")\n    return float(result)\n```",
+   "reasoning_chars": 2857,
+   "finish": "stop",
+   "prompt_n": 199,
+   "prefill_tps": 757.3,
+   "gen_n": 1315,
+   "decode_tps": 118.3,
+   "name": "tokenize",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 8.7,
+   "content": "```python\ndef is_match(s: str, p: str) -> bool:\n    n = len(s)\n    m = len(p)\n    dp = [[False] * (m + 1) for _ in range(n + 1)]\n    dp[0][0] = True\n    for j in range(2, m + 1):\n        if p[j - 1] == '*':\n            dp[0][j] = dp[0][j - 2]\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            if p[j - 1] == '*':\n                if j >= 2:\n                    dp[i][j] = dp[i][j - 2] or (\n                        dp[i - 1][j] and (p[j - 2] == '.' or p[j - 2] == s[i - 1])\n                    )\n                else:\n                    dp[i][j] = dp[i][j - 1]\n            else:\n                dp[i][j] = dp[i - 1][j - 1] and (p[j - 1] == '.' or p[j - 1] == s[i - 1])\n    return dp[n][m]\n```",
+   "reasoning_chars": 2384,
+   "finish": "stop",
+   "prompt_n": 206,
+   "prefill_tps": 794.9,
+   "gen_n": 1090,
+   "decode_tps": 128.9,
+   "name": "regex",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 7.9,
+   "content": "```python\ndef solve_sudoku(board: list[list[int]]) -> list[list[int]]:\n    b = [row[:] for row in board]\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n\n    for r in range(9):\n        for c in range(9):\n            v = b[r][c]\n            if v:\n                bit = 1 << (v - 1)\n                rows[r] |= bit\n                cols[c] |= bit\n                boxes[(r // 3) * 3 + c // 3] |= bit\n\n    FULL = 0x1FF\n\n    def dfs() -> bool:\n        best_r = -1\n        best_c = -1\n        best_mask = 0\n        best_count = 10\n\n        for r in range(9):\n            br = b[r]\n            rm = rows[r]\n            for c in range(9):\n                if br[c] == 0:\n                    mask = FULL & ~(rm | cols[c] | boxes[(r // 3) * 3 + c // 3])\n                    cnt = bin(mask).count(\"1\")\n                    if cnt == 0:\n                        return False\n                    if cnt < best_count:\n                        best_count = cnt\n                        best_r = r\n                        best_c = c\n                        best_mask = mask\n                        if cnt == 1:\n                            break\n            if best_count == 1:\n                break\n\n        if best_r == -1:\n            return True\n\n        r = best_r\n        c = best_c\n        bi = (r // 3) * 3 + c // 3\n        mask = best_mask\n\n        while mask:\n            bit = mask & -mask\n            mask ^= bit\n            d = bit.bit_length()\n            b[r][c] = d\n            rows[r] |= bit\n            cols[c] |= bit\n            boxes[bi] |= bit\n            if dfs():\n                return True\n            b[r][c] = 0\n            rows[r] ^= bit\n            cols[c] ^= bit\n            boxes[bi] ^= bit\n        return False\n\n    dfs()\n    return b\n```",
+   "reasoning_chars": 1548,
+   "finish": "stop",
+   "prompt_n": 205,
+   "prefill_tps": 782.4,
+   "gen_n": 871,
+   "decode_tps": 114.0,
+   "name": "sudoku",
+   "passed": true,
+   "err": ""
+  },
+  {
+   "wall_s": 59.1,
+   "content": "```python\ndef count_palindromic_subsequences(s: str) -> int:\n    MOD = 10 ** 9 + 7\n    n = len(s)\n    if n == 0:\n        return 0\n\n    # Map 'a'..'d' to 0..3\n    a = [ord(ch) - 97 for ch in s]  # only a-d used, but mapping works\n\n    # next_arr[i][c] = smallest index >= i with char c, or -1\n    nxt = [[-1] * 4 for _ in range(n + 1)]\n    for i in range(n - 1, -1, -1):\n        row = nxt[i]\n        nxt_row = nxt[i + 1]\n        row[0] = nxt_row[0]\n        row[1] = nxt_row[1]\n        row[2] = nxt_row[2]\n        row[3] = nxt_row[3]\n        row[a[i]] = i\n\n    # prev_arr[i][c] = largest index <= i with char c, or -1\n    prv = [[-1] * 4 for _ in range(n)]\n    cur = [-1, -1, -1, -1]\n    for i in range(n):\n        cur[a[i]] = i\n        prv[i] = cur[:]\n\n    dp = [[0] * n for _ in range(n)]\n\n    for length in range(1, n + 1):\n        for l in range(0, n - length + 1):\n            r = l + length - 1\n            total = 0\n            nxt_l = nxt[l]\n            prv_r = prv[r]\n            for c in range(4):\n                first = nxt_l[c]\n                if first == -1:\n                    continue\n                last = prv_r[c]\n                # single character c\n                total += 1\n                if first < last:\n                    inner = 0\n                    if first + 1 <= last - 1:\n                        inner = dp[first + 1][last - 1]\n                    # empty inner palindrome gives \"cc\", non-empty give c+P+c\n                    total += inner + 1\n            dp[l][r] = total % MOD\n\n    return dp[0][n - 1] % MOD\n```",
+   "reasoning_chars": 18215,
+   "finish": "stop",
+   "prompt_n": 215,
+   "prefill_tps": 777.2,
+   "gen_n": 5959,
+   "decode_tps": 101.3,
+   "name": "palsubseq",
+   "passed": false,
+   "err": "Traceback (most recent call last):\n  File \"/tmp/tmp0fukzu57.py\", line 54, in <module>\n    assert count_palindromic_subsequences('bccb')==6\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+  }
+ ],
+ "long": null,
+ "summary": {
+  "decode_avg": 74.7,
+  "code_pass": 7,
+  "code_total": 8,
+  "code_tokens": 11793,
+  "code_wall_s": 109.2
+ }
+}
